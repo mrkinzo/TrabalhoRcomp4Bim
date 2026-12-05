@@ -13,8 +13,7 @@ public class Calculo {
         String[] enderecoRede;
         String[] enderecoBroadcast;
 
-        entradaDados:
-        while (true) {
+        entradaDados: while (true) {
             // ------entrada
             System.out.println("Digite o IP:");
             ip = scanner.nextLine();
@@ -46,9 +45,9 @@ public class Calculo {
             ipBinario = calcularEnderecoIpEmBin(ip);
             System.out.println("Endereço IP em binário:");
             System.out.println(String.join(".", ipBinario));
-            //--------Macara ----
+            // --------Macara ----
             System.out.println("Máscara de sub-rede:");
-            System.out.println('/'+ mascara);
+            System.out.println('/' + mascara);
             // ------Sub-rede----
 
             System.out.println("Máscara de sub-rede em binário:");
@@ -61,29 +60,39 @@ public class Calculo {
             System.out.println("Máscara de sub-rede em decimal:");
             System.out.println(String.join(".", mascaraIP));
 
-            // ------Endereço de rede----
-
-            System.out.println("Endereço de rede:");
-            // calcular Endereco de Rede
             enderecoRede = calcularEnderecoRede(ipBinario, mascaraIPBin);
-            // imprimir Endereco de rede
-            System.out.println(String.join(".", enderecoRede));
-
-            // ------Endereço de broadcast----
-
-            System.out.println("Endereço de broadcast:");
             enderecoBroadcast = calcularEnderecoBroadcast(mascaraIPBin, ipBinario);
-            // calcular Endereco de Broadcast
-            System.out.println(String.join(".", enderecoBroadcast));
 
-            //imprimir quantidade de hosts
+            if (mascaraSemRedeOuBroadcast(mascara)) {
+                System.out.println("Endereço de rede:");
+                System.out.println("Não há");
+
+                System.out.println("Endereço de broadcast:");
+                System.out.println("Não há");
+            } else {
+                // ------Endereço de rede----
+
+                System.out.println("Endereço de rede:");
+                System.out.println(String.join(".", enderecoRede));
+
+                // ------Endereço de broadcast----
+
+                System.out.println("Endereço de broadcast:");
+                System.out.println(String.join(".", enderecoBroadcast));
+            }
+
+            // imprimir quantidade de hosts
 
             int quantidadeHosts = (int) Math.pow(2, 32 - mascara) - 2;
             System.out.println("Quantidade de hosts: " + quantidadeHosts);
 
-            //imprimir faixa de hosts
-            montarfaixaHosts(enderecoRede, enderecoBroadcast);
-          
+            // imprimir faixa de hosts
+            if (mascaraSemRedeOuBroadcast(mascara)) {
+                System.out.println("Faixa de hosts:");
+                System.out.println(ip.trim());
+            } else {
+                montarfaixaHosts(enderecoRede, enderecoBroadcast);
+            }
 
             System.out.println(" ");
             System.out.println(" ");
@@ -122,6 +131,10 @@ public class Calculo {
 
     public static boolean validarMascara(int mascara) {
         return mascara >= 0 && mascara <= 32;
+    }
+
+    private static boolean mascaraSemRedeOuBroadcast(int mascara) {
+        return mascara == 31 || mascara == 32;
     }
 
     public static String[] calcularEnderecoIpEmBin(String ip) {
@@ -243,7 +256,7 @@ public class Calculo {
 
                 // Operação OR entre o IP e o inverso da máscara
                 char bitMascaraInversa = bitA == '1' ? '0' : '1';
-                    if (bitB == '1' || bitMascaraInversa == '1') {
+                if (bitB == '1' || bitMascaraInversa == '1') {
                     resultadoOcteto.append('1');
                 } else {
                     resultadoOcteto.append('0');
@@ -257,20 +270,20 @@ public class Calculo {
 
         return binarioParaDecimal(vetorC);
     }
-    public static String[] binarioParaDecimal(String[] octetosBinarios) {
-    String[] octetosDecimais = new String[octetosBinarios.length];
 
-    for (int i = 0; i < octetosBinarios.length; i++) {
-        octetosDecimais[i] = String.valueOf(
-            Integer.parseInt(octetosBinarios[i], 2)
-        );
+    public static String[] binarioParaDecimal(String[] octetosBinarios) {
+        String[] octetosDecimais = new String[octetosBinarios.length];
+
+        for (int i = 0; i < octetosBinarios.length; i++) {
+            octetosDecimais[i] = String.valueOf(
+                    Integer.parseInt(octetosBinarios[i], 2));
+        }
+
+        return octetosDecimais;
     }
 
-    return octetosDecimais;
-}
-
     private static void montarfaixaHosts(String[] enderecoRede, String[] enderecoBroadcast) {
-      
+
         String[] primeiroHost = new String[4];
         String[] ultimoHost = new String[4];
 
